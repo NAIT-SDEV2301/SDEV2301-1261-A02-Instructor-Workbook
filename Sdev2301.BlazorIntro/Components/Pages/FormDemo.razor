@@ -1,5 +1,6 @@
 @page "/form-demo"
 @inject ProductService ProductService
+@inject CategoryService CategoryService
 
 <PageTitle>Form Demo</PageTitle>
 
@@ -77,11 +78,27 @@ else
         <label class="form-check-label">Active</label>
     </div>
 
+    <div class="mb-3">
+        <label class="form-label" for="category">Category</label>
+        <InputSelect id="category" class="form-select"
+                     @bind-Value="_model.CategoryId">
+            <option value="">-- Select a category --</option>
+            @foreach (var category in _categories)
+            {
+                <option value="@category.Id">@category.Name</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="@(() => _model.CategoryId)" />
+    </div>
+
+
     <button class="btn btn-primary" type="submit">Submit</button>
 </EditForm>
 
 @code {
     private List<Product> _submittedProducts = [];
+
+    private List<Category> _categories = [];
 
     private ProductFormModel _model = new();
 
@@ -107,4 +124,10 @@ else
 
         _submittedProducts = await ProductService.GetAllAsync();
     }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categories = await CategoryService.GetAllAsync();
+    }
+
 }

@@ -1,74 +1,29 @@
 @page "/products"
 @* @layout ProductLayout *@
-@* @using Sdev2301.BlazorIntro.Models *@
 @inject ProductDisplayService ProductDisplayService
 @inject ProductService ProductService
+@inject CategoryService CategoryService
 
 <PageTitle>Products</PageTitle>
-<h3>Products</h3>
+<h1>Products</h1>
 
 <p>There are @_products.Count products.</p>
 <p>Last refreshed: @DateTime.Now.ToLongTimeString()</p>
 
-<div class="mb-3">
-    <label class="form-label" for="productName">New product name</label>
-    <input id="productName" class="form-control"
-        @bind="NewProductName" />
-</div>
-
-<p>Preview: @NewProductName</p>
-
-<button class="btn btn-primary" @onclick="AddProduct">
-    Add Sample Product
-</button>
-
-@* <ProductCard Sku="TEST-001"
-             Name="Test Product"
-             Price="19.99m"
-             IsActive="true" /> *@
-
-@* <table class="table">
-    <thead>
-        <tr>
-            <th>SKU</th>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Active</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var product in _products)
-        {
-            <tr>
-                <td>@product.Sku</td>
-                <td>@product.Name</td>
-                <td>@product.Price.ToString("C")</td>
-                <td>@product.IsActive</td>
-            </tr>
-        }
-    </tbody>
-</table> *@
 
 @if (_selectedProduct is not null)
 {
     <div class="alert alert-info">
         @* Selected: @_selectedProduct.Name *@
         @ProductDisplayService.GetSummary(_selectedProduct)
+
+        <p>@ProductDisplayService.GetPriceMessage(_selectedProduct)</p>
     </div>
 }
-
 @foreach (var product in _products)
 {
-    @* <ProductCard Sku="@product.Sku"
-                 Name="@product.Name"
-                 Price="@product.Price"
-                 IsActive="@product.IsActive" /> *@
-
-    <ProductCard
-        Item="@product"
-        OnSelected="HandleProductSelected"
-        OnRemove="HandleProductRemoved"
-        />
+    <ProductCard Item="@product"
+                 OnSelected="HandleProductSelected" />
 
     <a class="btn btn-outline-primary"
        href="@($"/products/{product.Id}")">
@@ -76,47 +31,56 @@
     </a>
 
 }
+<EditForm Model="_formModel" OnValidSubmit="HandleValidSubmitAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label for="sku">Product Sku</label>
+        <InputText id="sku"
+                   @bind-Value="_formModel.Sku" />
+        <ValidationMessage For="@(() => _formModel.Sku)" />
+    </div>
+
+    <div>
+        <label for="name">Product Name</label>
+        <InputText id="name"
+                   @bind-Value="_formModel.Name" />
+        <ValidationMessage For="@(() => _formModel.Name)" />
+    </div>
+
+    <div>
+        <label for="price">Price</label>
+        <InputNumber id="price"
+                     @bind-Value="_formModel.Price" />
+        <ValidationMessage For="@(() => _formModel.Price)" />
+    </div>
+
+    <div>
+        <label for="isactive">IsActive</label>
+        <InputCheckbox id="isactive"
+                       @bind-Value="_formModel.IsActive" />
+        <ValidationMessage For="@(() => _formModel.IsActive)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="category">Category</label>
+        <InputSelect id="category" class="form-select"
+                     @bind-Value="_formModel.CategoryId">
+            <option value="">-- Select a category --</option>
+            @foreach (var category in _categories)
+            {
+                <option value="@category.Id">@category.Name</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="@(() => _formModel.CategoryId)" />
+    </div>
+
+    <button type="submit">Add Product</button>
+</EditForm>
 
 @code {
-    private string NewProductName { get; set; } = string.Empty;
-
-    // private List<Product> _products =
-    //     [
-    //         new() { Id = 1, Sku="KEY-100",Name="Keyboard", Price=49.99m, IsActive=true},
-    //         new() { Id = 2, Sku="MOU-200",Name="Mouse", Price=24.99m, IsActive=true},
-    // ];
-    private List<Product> _products = [];
-
-    private async Task LoadProductsAsync()
-    {
-        _products = await ProductService.GetAllAsync();
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadProductsAsync();
-    }
-
-    private void AddProduct()
-    {
-        if (string.IsNullOrWhiteSpace(NewProductName))
-        {
-            return;
-        }
-
-        var nextNumber = _products.Count + 1;
-        _products.Add(new Product
-        {
-            Id = nextNumber,
-            Sku = $"NEW-{nextNumber:000}",
-            //Name = $"New Product {nextNumber}",
-            Name = NewProductName.Trim(),
-            Price = Random.Shared.Next(1,100),
-            IsActive = true
-        });
-
-        NewProductName = string.Empty;
-    }
+    private ProductFormModel _formModel = new();
 
     private Product? _selectedProduct;
 
@@ -125,22 +89,39 @@
         _selectedProduct = product;
     }
 
-    private void HandleProductRemoved(Product product)
-    {
-        _products.Remove(product);
+  
+    private List<Product> _products = [];
 
-        if (_selectedProduct == product)
+    private string NewProductName { get; set; } = string.Empty;
+
+    private async Task HandleValidSubmitAsync()
+    {
+        var product = new Product
         {
-            _selectedProduct = null;
-        }
+            Sku = _formModel.Sku,
+            Name = _formModel.Name,
+            Price = _formModel.Price,
+            IsActive = _formModel.IsActive
+        };
+
+        await ProductService.AddAsync(product);
+
+        _formModel = new ProductFormModel();
+
+        await LoadProductsAsync();
     }
 
-    // private class Product
-    // {
-    //     public int Id { get; set; }
-    //     public string Sku { get; set; } = string.Empty;
-    //     public string Name { get; set; } = string.Empty;
-    //     public decimal Price { get; set; }
-    //     public bool IsActive { get; set; }
-    // }
+    private List<Category> _categories = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProductsAsync();
+        _categories = await CategoryService.GetAllAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        _products = await ProductService.GetAllAsync();
+    }
+
 }
