@@ -1,0 +1,18 @@
+@page "/hello"
+<PageTitle>Hello Hybrid</PageTitle>
+
+<h1>Hello from .NET MAUI Blazor Hybrid</h1>
+
+<p>
+    This Razor component is running inside a native .NET MAUI application.
+</p>
+
+<ul>
+    <li><strong>Name:</strong> @DeviceInfo.Current.Name</li>
+    <li><strong>Model:</strong> @DeviceInfo.Current.Model</li>
+    <li><strong>Manufacturer:</strong> @DeviceInfo.Current.Manufacturer</li>
+    <li><strong>Platform:</strong> @DeviceInfo.Current.Platform</li>
+    <li><strong>OS Version:</strong> @DeviceInfo.Current.VersionString</li>
+    <li><strong>Device Type:</strong> @DeviceInfo.Current.DeviceType</li>
+    <li><strong>Idiom:</strong> @DeviceInfo.Current.Idiom</li>
+</ul>
