@@ -1,0 +1,30 @@
+@implements IDisposable
+
+<div class="alert alert-info">
+    Last native confirmation: @_status
+</div>
+
+@code {
+    private string _status = "No response yet";
+
+    protected override void OnInitialized()
+    {
+        ConfirmationBridge.ConfirmationChanged +=
+            HandleConfirmationChanged;
+    }
+
+    private void HandleConfirmationChanged(bool result)
+    {
+        _status = result
+            ? "User selected Yes"
+            : "User selected No";
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ConfirmationBridge.ConfirmationChanged -=
+            HandleConfirmationChanged;
+    }
+}

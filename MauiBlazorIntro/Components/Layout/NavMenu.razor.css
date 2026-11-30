@@ -103,3 +103,11 @@
         overflow-y: auto;
     }
 }
+
+/* Normalize Bootstrap font icons inside navigation links.
+   Flexbox centers the icon and text; line-height removes
+   extra vertical spacing from the font icon. */
+.nav-link .bi {
+    line-height: 1;
+    vertical-align: middle;
+}

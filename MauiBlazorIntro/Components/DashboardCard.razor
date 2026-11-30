@@ -1,0 +1,15 @@
+<div class="dashboard-card">
+    <h3>@Title</h3>
+
+    <div>
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Card";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
