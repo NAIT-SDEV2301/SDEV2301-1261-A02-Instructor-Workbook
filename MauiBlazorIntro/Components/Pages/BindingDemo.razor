@@ -17,6 +17,21 @@
     Hello @_name
 </p>
 
+<p>Current count: @_count</p>
+
+<button class="btn btn-primary"
+        @onclick="Increment">
+    Increment
+</button>
+
 @code {
-    private string _name = "James Bond 007";
+    private string _name = "None Yet";
+
+    private int _count;
+
+    private void Increment()
+    {
+        _count++;
+    }
+
 }
