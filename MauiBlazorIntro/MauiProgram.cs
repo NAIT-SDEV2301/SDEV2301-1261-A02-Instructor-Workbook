@@ -22,7 +22,7 @@ namespace MauiBlazorIntro
     		builder.Logging.AddDebug();
 #endif
             builder.Services.AddSingleton<IProductService, MockProductService>();
-
+            builder.Services.AddSingleton<IDiscountService, SimpleDiscountService>();
 
             return builder.Build();
         }
