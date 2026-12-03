@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using MauiBlazorIntro.Services;
 
 namespace MauiBlazorIntro
 {
@@ -20,6 +21,8 @@ namespace MauiBlazorIntro
     		builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
 #endif
+            builder.Services.AddSingleton<IProductService, MockProductService>();
+
 
             return builder.Build();
         }
