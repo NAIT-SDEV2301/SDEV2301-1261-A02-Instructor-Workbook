@@ -26,6 +26,9 @@ namespace MauiBlazorIntro
 
             // Lesson 38 services
             builder.Services.AddSingleton<DeviceService>();
+            // Lesson 40 services
+            builder.Services.AddSingleton<AuthSessionService>();
+
 
             return builder.Build();
         }

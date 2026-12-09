@@ -1,0 +1,67 @@
+@page "/login"
+@using MauiBlazorIntro.Services
+@inject AuthSessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>Login</PageTitle>
+
+<h1>Login</h1>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger">
+        @_errorMessage
+    </div>
+}
+
+<div class="mb-3">
+    <label class="form-label">
+        Username
+    </label>
+
+    <input class="form-control"
+           @bind="_username" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label">
+        Password
+    </label>
+
+    <input class="form-control"
+           type="password"
+           @bind="_password" />
+</div>
+
+<button class="btn btn-primary"
+        @onclick="HandleLoginAsync">
+    Login
+</button>
+
+@code {
+    private string _username = string.Empty;
+    private string _password = string.Empty;
+    private string _errorMessage = string.Empty;
+
+    private async Task HandleLoginAsync()
+    {
+        _errorMessage = string.Empty;
+
+        bool success =
+            await Session.LoginAsync(
+                _username,
+                _password);
+
+        if (!success)
+        {
+            _errorMessage =
+                "Invalid username or password.";
+
+            return;
+        }
+
+        _password = string.Empty;
+
+        Navigation.NavigateTo("/home");
+    }
+}
