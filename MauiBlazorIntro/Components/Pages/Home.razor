@@ -1,5 +1,25 @@
 @page "/"
+@using MauiBlazorIntro.Services
+@inject AuthSessionService Session
 
-<h1>Hello, SDEV2301 world!</h1>
+<PageTitle>Home</PageTitle>
 
-Welcome to your new SDEV2301 app.
+<h1>Home</h1>
+
+@if (Session.IsLoggedIn)
+{
+    <div class="alert alert-success">
+        A local session token is present.
+    </div>
+
+    <p>
+        This demo treats the stored token as
+        session state.
+    </p>
+}
+else
+{
+    <div class="alert alert-warning">
+        No local session is active.
+    </div>
+}
