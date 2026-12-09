@@ -1,6 +1,32 @@
-﻿<Router AppAssembly="typeof(MauiProgram).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+@using MauiBlazorIntro.Services
+@inject AuthSessionService Session
+@inject NavigationManager Navigation
+
+<Router AppAssembly="typeof(MauiProgram).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.InitializeAsync();
+
+        string currentPath =
+            new Uri(Navigation.Uri)
+                .AbsolutePath;
+
+        if (!Session.IsLoggedIn &&
+            currentPath != "/login")
+        {
+            Navigation.NavigateTo("/login");
+        }
+        else if (Session.IsLoggedIn &&
+                 currentPath == "/login")
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+}
