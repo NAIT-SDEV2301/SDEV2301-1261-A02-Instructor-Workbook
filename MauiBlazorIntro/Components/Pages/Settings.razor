@@ -1,0 +1,46 @@
+@page "/settings"
+@using MauiBlazorIntro.Services
+@inject AppSettingsService AppSettings
+@inject IJSRuntime JS
+
+<PageTitle>Settings</PageTitle>
+
+<h1>Settings</h1>
+
+<label class="form-label">
+    Theme
+</label>
+
+<select class="form-select"
+        value="@_theme"
+        @onchange="ChangeThemeAsync">
+    <option value="Light">Light</option>
+    <option value="Dark">Dark</option>
+</select>
+
+<p class="mt-3">
+    Saved theme: @_theme
+</p>
+
+@code {
+    private string _theme = "Light";
+
+    protected override void OnInitialized()
+    {
+        _theme = AppSettings.Theme;
+    }
+
+    private async Task ChangeThemeAsync(
+        ChangeEventArgs e)
+    {
+        _theme =
+            e.Value?.ToString()
+            ?? "Light";
+
+        AppSettings.SetTheme(_theme);
+
+        await JS.InvokeVoidAsync(
+            "applyTheme",
+            _theme);
+    }
+}
