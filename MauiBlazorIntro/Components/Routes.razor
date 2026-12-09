@@ -1,6 +1,8 @@
 @using MauiBlazorIntro.Services
 @inject AuthSessionService Session
 @inject NavigationManager Navigation
+@inject AppSettingsService AppSettings
+@inject IJSRuntime JS
 
 <Router AppAssembly="typeof(MauiProgram).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
@@ -28,5 +30,17 @@
         {
             Navigation.NavigateTo("/");
         }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await JS.InvokeVoidAsync(
+            "applyTheme",
+            AppSettings.Theme);
     }
 }
