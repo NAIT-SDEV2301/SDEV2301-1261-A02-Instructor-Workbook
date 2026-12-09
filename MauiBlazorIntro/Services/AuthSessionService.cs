@@ -43,7 +43,7 @@ namespace MauiBlazorIntro.Services
 
             Token =
                 Guid.NewGuid().ToString();
-/
+
             await SecureStorage.Default
                 .SetAsync(
                     TokenKey,
