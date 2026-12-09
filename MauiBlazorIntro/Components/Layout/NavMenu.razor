@@ -1,3 +1,8 @@
+@implements IDisposable
+@using MauiBlazorIntro.Services
+@inject AuthSessionService Session
+@inject NavigationManager Navigation
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">MauiBlazorIntro</a>
@@ -72,5 +77,64 @@
                 <span>Device Status</span>
             </NavLink>
         </div>
+
+        @if (Session.IsLoggedIn)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link"
+                         href="home">
+                    Home
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link"
+                         href="settings">
+                    Settings
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <button class="nav-link btn btn-link"
+                        @onclick="Logout">
+                    Logout
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link"
+                         href="login">
+                    Login
+                </NavLink>
+            </div>
+        }
     </nav>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.Changed +=
+            HandleSessionChanged;
+    }
+
+    private void HandleSessionChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Logout()
+    {
+        Session.Logout();
+
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        Session.Changed -=
+            HandleSessionChanged;
+    }
+}
